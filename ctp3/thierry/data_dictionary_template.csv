@@ -1,0 +1,16 @@
+table,column,business_meaning,data_type,unit_or_format,allowed_values_or_range,nullable_Y_N,example_value,personal_data_Y_N,classification,owner,source_system
+stg_orders,order_id,Unique technical identifier of the order.,VARCHAR,UUID,N/A,N,550e8400-e29b-41d4-a716-446655440000,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,customer_id,Identifier of the customer account that placed the order.,VARCHAR,UUID,N/A,N,c200c0a8-0123-4567-89ab-cdef01234567,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,order_date,Date when the order was placed (ISO date).,DATE,YYYY-MM-DD,N/A,N,2026-01-15,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,status,Normalized order status.,VARCHAR,lowercase string,"pending, shipped, delivered, cancelled, returned",N,delivered,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,channel,Sales channel used to place the order.,VARCHAR,lowercase string,"web, mobile_app, marketplace",N,web,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,shipping_country,Two-letter ISO country code for shipping destination.,VARCHAR,ISO 3166-1 alpha-2,"FR, DE, ES, BE",N,FR,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_orders,total_amount_eur,Total order amount in EUROS (including VAT and shipping).,DECIMAL(10,2),Euros (2 decimal places),> 0,N,120.50,N,public,Sara Martin (Head of Sales),ShopFast App (Postgres)
+stg_payments,payment_id,Unique technical identifier of the payment event.,VARCHAR,UUID,N/A,N,p_123456789,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,order_id,Identifier of the order associated with this payment.,VARCHAR,UUID,N/A,N,550e8400-e29b-41d4-a716-446655440000,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,payment_date,Date when the payment event occurred (ISO date).,DATE,YYYY-MM-DD,N/A,N,2026-01-15,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,method,Payment method used.,VARCHAR,lowercase string,"card, paypal, apple_pay, bank_transfer",N,card,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,amount,Payment amount in EUROS (NOT in cents).,DECIMAL(12,2),Euros (2 decimal places),N/A,N,120.50,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,currency,Three-letter currency code of the payment.,VARCHAR,ISO 4217,EUR,N,EUR,N,public,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,card_last4,Last 4 digits of the payment card used.,VARCHAR,4 digits string,0000-9999,Y,4242,Y,confidential,Paul Girard (Head of Finance),Payment Provider API
+stg_payments,payment_status,Status of the payment event from the provider.,VARCHAR,lowercase string,"captured, refunded",N,captured,N,public,Paul Girard (Head of Finance),Payment Provider API
