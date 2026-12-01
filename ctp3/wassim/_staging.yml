@@ -1,0 +1,178 @@
+version: 2
+
+# CTP 3 - Exercise 1: document and govern the staging models.
+# For each model: description, meta (owner, steward, domain, tier); for each column: description,
+# and for personal data: tags: ['pii'] + meta: {classification: confidential|restricted}.
+
+models:
+  - name: stg_customers
+    description: "One row per customer account, cleaned from raw.customers (exact duplicate rows removed, ISO country codes, ISO dates)."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: customer
+      tier: gold
+    columns:
+      - name: customer_id
+        description: "Technical identifier of the customer account. One person may have several accounts (see duplicates)."
+        data_tests: [unique, not_null]
+      - name: email
+        description: "Login email, trimmed and lower-cased."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: first_name
+        description: "Customer first name, trimmed, first letter upper-case (e.g. 'Marie')."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: last_name
+        description: "Customer last name, trimmed, first letter upper-case."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: phone
+        description: "Phone number as entered by the customer (not normalised)."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: birth_date
+        description: "Date of birth (DATE, YYYY-MM-DD), parsed from 4 source formats. NULL if unparseable."
+        tags: ['pii']
+        meta: {classification: restricted}
+      - name: city
+        description: "City of the customer's address, as entered."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: country_code
+        description: "Country of the customer, ISO 3166-1 alpha-2 code (FR, DE, ES, BE)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['FR', 'DE', 'ES', 'BE']
+      - name: signup_date
+        description: "Date the account was created (DATE, YYYY-MM-DD)."
+      - name: has_marketing_consent
+        description: "TRUE if the customer opted in to marketing e-mails (GDPR consent). Campaigns must filter on it."
+      - name: loyalty_tier
+        description: "Loyalty programme level, lower-case ('platinium' typo fixed to 'platinum')."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['bronze', 'silver', 'gold', 'platinum']
+
+  - name: stg_orders
+    description: "One row per customer order (duplicate order_ids removed, status normalised), from raw.orders."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: sales
+      tier: gold
+    columns:
+      - name: order_id
+        description: "Unique identifier of the order."
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: "Customer account that placed the order (FK to stg_customers.customer_id)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn   # 14 orphan orders in the source (known issue, reported to the steward)
+      - name: order_date
+        description: "Date the order was placed (DATE, YYYY-MM-DD)."
+      - name: status
+        description: "Order lifecycle status, lower-case; 'canceled' normalised to 'cancelled'."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'returned']
+      - name: channel
+        description: "Sales channel where the order was placed (web, mobile_app, marketplace)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['web', 'mobile_app', 'marketplace']
+      - name: shipping_country
+        description: "Country the order is shipped to (ISO 3166-1 alpha-2)."
+      - name: total_amount_eur
+        description: "Gross amount of the order in EUROS (2 decimals), VAT and shipping included, before refunds. See {{ doc('gross_revenue') }}"
+
+  - name: stg_order_items
+    description: "One row per product line of an order."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: sales
+      tier: silver
+    columns:
+      - name: order_item_id
+        description: "Unique identifier of the order line."
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: "Order this line belongs to (FK to stg_orders.order_id)."
+      - name: product_id
+        description: "Product sold on this line (FK to stg_products.product_id)."
+      - name: quantity
+        description: "Number of units sold on this line (integer, > 0)."
+      - name: unit_price_eur
+        description: "Price of one unit at the time of the order, in EUROS, VAT included."
+
+  - name: stg_payments
+    description: "One row per payment event from the payment provider (captured or refunded)."
+    meta:
+      owner: "Paul Girard (Head of Finance)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: finance
+      tier: gold
+    columns:
+      - name: payment_id
+        description: "Unique identifier of the payment event."
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: "Order paid or refunded (FK to stg_orders.order_id)."
+      - name: payment_date
+        description: "Date of the payment event (DATE, YYYY-MM-DD)."
+      - name: method
+        description: "Payment method (card, paypal, apple_pay, bank_transfer)."
+      - name: amount
+        description: "Amount of the payment event in EUROS with 2 decimals - NOT cents. A refund is a positive amount with payment_status = 'refunded'."
+      - name: currency
+        description: "ISO 4217 currency code of the amount. Expected value: EUR."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['EUR']
+      - name: card_last4
+        description: "Last 4 digits of the payment card (NULL for non-card methods). Cardholder data (PCI DSS)."
+        tags: ['pii']
+        meta: {classification: restricted}
+      - name: payment_status
+        description: "'captured' = money received, 'refunded' = money given back to the customer."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['captured', 'refunded']
+
+  - name: stg_products
+    description: "Product catalogue with list prices."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: product
+      tier: silver
+    columns:
+      - name: product_id
+        description: "Unique identifier of the product."
+        data_tests: [unique, not_null]
+      - name: sku
+        description: "Stock keeping unit, the supplier/warehouse product code."
+      - name: product_name
+        description: "Commercial name of the product."
+      - name: category
+        description: "Product category, first letter upper-case."
+      - name: list_price_eur
+        description: "Current catalogue price in EUROS, VAT included. NULL if the source value is not a number."
+      - name: supplier
+        description: "Name of the supplier (B2B company, not personal data)."
+      - name: is_active
+        description: "TRUE if the product is currently sold."

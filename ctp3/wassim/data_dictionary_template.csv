@@ -1,0 +1,16 @@
+table,column,business_meaning,data_type,unit_or_format,allowed_values_or_range,nullable_Y_N,example_value,personal_data_Y_N,classification,owner,source_system
+stg_orders,order_id,Unique identifier of the order,INTEGER,id,> 0 unique,N,700002,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,customer_id,Customer account that placed the order,INTEGER,id (FK stg_customers),existing customer_id,N,10845,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,order_date,Date the order was placed,DATE,YYYY-MM-DD,not in the future,Y,2026-10-08,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,status,Order lifecycle status,VARCHAR,lower-case text,"pending, paid, shipped, delivered, cancelled, returned",N,delivered,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,channel,Sales channel where the order was placed,VARCHAR,text,"web, mobile_app, marketplace",Y,web,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,shipping_country,Country the order is shipped to,VARCHAR,ISO 3166-1 alpha-2,"FR, DE, ES, BE",Y,FR,N,internal,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_orders,total_amount_eur,Gross amount of the order VAT and shipping included before refunds,"DECIMAL(10,2)",EUR 2 decimals,>= 0,N,217.38,N,confidential,Sara Martin (Head of Sales),ShopFast e-commerce platform
+stg_payments,payment_id,Unique identifier of the payment event,INTEGER,id,> 0 unique,N,900001,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,order_id,Order paid or refunded,INTEGER,id (FK stg_orders),existing order_id,N,700002,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,payment_date,Date of the payment event,DATE,YYYY-MM-DD,>= order_date,Y,2026-10-08,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,method,Payment method used,VARCHAR,text,"card, paypal, apple_pay, bank_transfer",Y,card,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,amount,Amount of the payment event (refund = positive amount with status refunded),"DECIMAL(12,2)",EUROS with 2 decimals - NOT cents,0 - 10000 (data: 13.70 - 1400.79),N,217.38,N,confidential,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,currency,Currency of the amount,VARCHAR,ISO 4217,EUR,N,EUR,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,card_last4,Last 4 digits of the payment card,VARCHAR,4 digits,0000-9999 or NULL if not card,Y,4242,Y,restricted,Paul Girard (Head of Finance),Payment provider (PSP)
+stg_payments,payment_status,Result of the payment event,VARCHAR,lower-case text,"captured, refunded",N,captured,N,internal,Paul Girard (Head of Finance),Payment provider (PSP)
