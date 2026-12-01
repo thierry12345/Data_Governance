@@ -1,0 +1,16 @@
+dimension,rule_in_plain_words,column,how_you_measured_it,failing_rows,total_rows,score_pct,severity_high_medium_low,who_should_fix_owner_steward_custodian
+Completeness,[customers] email is filled,email,df['email'].isna().sum(),48,1241,96.13,medium,Owner (make email mandatory in the signup form)
+Uniqueness,[customers] customer_id is unique,customer_id,df['customer_id'].duplicated(keep=False).sum() - 8 exact duplicate rows,16,1241,98.71,high,Custodian (dedupe in the load / primary key)
+Uniqueness,[customers] one account per person,email,lower-cased email duplicated(keep=False) after removing exact duplicate rows,104,1185,91.22,medium,Steward (review and merge accounts - flagged with is_duplicate_email)
+Validity,[customers] email looks like an email,email,"~email.str.match('^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$')",19,1193,98.41,high,Owner (validate email in the form - campaigns and GDPR requests fail)
+Consistency,[customers] country is an ISO-2 code (FR DE ES BE),country,~country.isin(['FR' 'DE' 'ES' 'BE']) - 18 spellings,299,1204,75.17,medium,Steward (mapping table) + Owner (dropdown in the app)
+Consistency,[customers] signup_date is YYYY-MM-DD,signup_date,~signup_date.str.match('^\d{4}-\d{2}-\d{2}$'),303,1241,75.58,medium,Custodian (convert dates in the pipeline)
+Validity,[customers] loyalty_tier in bronze / silver / gold / platinum,loyalty_tier,~loyalty_tier.isin([...]) - GOLD / Gold / Platinium / 'silver ',13,1241,98.95,low,Steward (fix in transform)
+Accuracy,[customers] birth_date between 1906 and today,birth_date,pd.to_datetime(ISO dates) < 1906-01-01 or > today,8,1067,99.25,low,Owner (date check in the form)
+Validity,[customers] French postal_code has 5 digits,postal_code,FR rows: postal_code.str.len() != 5 (leading 0 lost by Excel),48,723,93.36,medium,Custodian (read as text + add leading 0)
+Uniqueness,[orders] order_id is unique,order_id,GX expect_column_values_to_be_unique,14,5207,99.73,high,Custodian - critical: stop the load and keep yesterday's data (double revenue)
+Validity,[orders] customer_id exists in customers (foreign key),customer_id,GX expect_column_values_to_be_in_set(customers.customer_id),14,5207,99.73,high,Steward - load but quarantine orphan orders
+Completeness,[orders] order_date is filled,order_date,GX expect_column_values_to_not_be_null,11,5207,99.79,medium,Steward - quarantine and ask the source system
+Accuracy,[orders] order_date is not in the future,order_date_dt,GX expect_column_values_to_be_between(max = today),5,5207,99.90,medium,Steward - quarantine and alert the source
+Consistency,[orders] status in pending / shipped / delivered / cancelled / returned,status,GX expect_column_values_to_be_in_set - SHIPPED / Delivered / 'delivered ' / canceled,9,5207,99.83,medium,Steward - load + fix in transform (lower/trim) and log it
+Accuracy,[orders] total_amount_eur > 0 and <= 5000,total_amount_eur,GX expect_column_values_to_be_between(0 strict - 5000),6,5207,99.88,high,Owner (finance) - critical: money is wrong; stop the load
