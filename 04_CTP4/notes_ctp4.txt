@@ -1,0 +1,5 @@
+﻿Exercise 1 — Precision note:
+Out of 20 checked findings in the initial scan, DATE_TIME in message had 0% precision (flagging 4-to-5-digit order IDs and delivery delays as dates), whereas all 62 DATE_TIME matches in agent_notes were true birth dates (100% precision). Restricting DATE_TIME to agent_notes while keeping PERSON, EMAIL_ADDRESS, PHONE_NUMBER, IBAN_CODE, CREDIT_CARD, and LOCATION on message (with BE/ES phone regions added) removed order-number false positives without missing real PII.
+
+Exercise 3 — When is an export anonymous enough?
+An export is only anonymous enough to leave ShopFast once all direct identifiers are removed (unsalted SHA-256 is reversible via dictionary attacks, and keyed HMAC remains pseudonymisation under GDPR while the secret key exists internally) and quasi-identifiers are generalised until every group reaches at least k >= 5 (country + birth decade + loyalty tier). Any residual rows with k < 5 must be suppressed before export so no individual can be re-identified via external linkage.
