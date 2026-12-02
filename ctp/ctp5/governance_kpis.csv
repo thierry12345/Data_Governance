@@ -1,0 +1,8 @@
+﻿kpi,definition_plain_words,formula_from_snapshots,target,owner_who_acts_when_red,value_W43,value_W48,status_RAG,action_if_red
+Ownership coverage,% of models with a named owner,models_with_owner / models_total,95%,Chief Data Officer (CDO),28.6%,100.0%,GREEN,None (target met)
+Documentation coverage,% of columns documented in the data catalog,columns_documented / columns_total,90%,Data Stewards,12.9%,87.1%,AMBER,None (within 10 pts of target; finish remaining 4 columns)
+PII protection,% of PII columns masked for standard analysts,pii_columns_masked_for_analysts / pii_columns_total,100%,Data Security & Privacy Lead,0.0%,100.0%,GREEN,None (target met)
+Quality test pass rate,% of automated data quality tests passing,quality_tests_passing / quality_tests_total,95%,Data Engineering Lead,75.0%,86.4%,AMBER,None (within 10 pts of target; fix remaining 3 failing tests)
+Timeliness,% of Gold dataset loads delivered on time before SLA,gold_loads_on_time / gold_loads_total,95%,Data Platform Lead,60.0%,80.0%,RED,Data Platform Lead to add Airflow retry alerts and optimize upstream ingestion job before 2026-12-16
+Access review,% of open access grants reviewed in the last 90 days,access_grants_reviewed_last_90d / open_access_grants,90%,IAM / Security Owner,14.3%,75.0%,RED,IAM Owner to audit the 2 remaining unreviewed grants and revoke stale access before 2026-12-11
+DSAR on time,% of Data Subject Access Requests closed within 30 days,dsar_closed_within_30d / dsar_received,100%,Data Protection Officer (DPO),0.0%,100.0%,GREEN,None (target met)
